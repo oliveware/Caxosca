@@ -8,7 +8,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct Secret: View {
+public struct Secret: View {
 
     @StateObject private var client = Client(
         url: URL(string: "http://192.168.1.41:3500/private")!,
@@ -19,8 +19,8 @@ struct Secret: View {
     @State private var erreur = ""
     @State private var upload = false
    // @State private var uploadata: [String: AnyCodable] = [:]
-    
-    var body:some View {
+    public init() {}
+    public var body:some View {
         if client.serveurIndisponible {
             VStack{
                 Label {
