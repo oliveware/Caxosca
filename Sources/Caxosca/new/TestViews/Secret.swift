@@ -8,9 +8,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct SecretNetwork: View {
+struct Secret: View {
 
-    @StateObject private var client = Caxosca(
+    @StateObject private var client = Client(
         url: URL(string: "http://192.168.1.41:3500/private")!,
         cleAcces: "cle123"
     )
@@ -18,7 +18,7 @@ struct SecretNetwork: View {
     @State private var resultat = ""
     @State private var erreur = ""
     @State private var upload = false
-    @State private var uploadata: [String: AnyCodable] = [:]
+   // @State private var uploadata: [String: AnyCodable] = [:]
     
     var body:some View {
         if client.serveurIndisponible {
@@ -54,8 +54,8 @@ struct SecretNetwork: View {
                     .font(.headline)
                 HStack{
                     ForEach(client.actions, id: \.self) { action in
-                        if action == "U" {
-                            Button(action) { upload = true }
+                        if action == "T" {
+                            Button("Ranger") { upload = true }
                                 .fileImporter(
                                     isPresented: $upload,
                                     allowedContentTypes: [.item]
@@ -63,14 +63,14 @@ struct SecretNetwork: View {
                                     switch resultat {
                                     case .success(let url):
                                         Task {
-                                            await uploader(url)
+                                          //  await uploader(url)
                                         }
                                     case .failure(let erreur):
                                         print(erreur)
                                     }
                                 }
                         } else {
-                            if let label = Action.secret[action] {
+                            if let label = ActionSecrete.all[action] {
                                 Button(label) {
                                     Task {
                                         await executer(action)
@@ -107,9 +107,7 @@ struct SecretNetwork: View {
         do {
             let osca = try await client.ouvrir()
 
-            resultat = String(
-                describing: osca.data
-            )
+            resultat = String( describing: osca )
 
             erreur = ""
 
@@ -118,31 +116,21 @@ struct SecretNetwork: View {
         }
     }
 
-    private func executer(_ action: String, _ type:String = "") async {
+    private func executer(_ codaction: String) async {
         do {
-            var data: [String: AnyCodable] = [:]
-
-            if action == "V" {
-                data["identifiant"] = AnyCodable(125)
-            }
-            if action == "D" {
-                data["fichier"] = AnyCodable("document.txt")
-            }
-          /*  if action == "ECRIREFICHIER" {
-                data["fichier"] = AnyCodable("écrit.txt")
-                data["contenu"] = AnyCodable("un contenu vraiment très étrange !!!")
-            }*/
-            if action == "U" {
-                data = uploadata
+            var action:ActionSecrete
+            switch codaction {
+            case "D" : action = ActionSecrete("D",key:"assurances", type:"articleref")
+            case "V" : action = ActionSecrete("V", key:"P1", type:"P")
+            case "N" : action = ActionSecrete(content:versement, type:"P")
+            case "M" : action = ActionSecrete(key:"P1", content:vupdate, type:"P")
+            default: action = ActionSecrete()
             }
 
-            let osca = try await client.executer(
-                action,
-                data: data
-            )
+            let osca = try await client.executer( action )
 
             resultat = String(
-                describing: osca.data
+                osca.data
             )
 
             erreur = ""
@@ -152,34 +140,9 @@ struct SecretNetwork: View {
         }
     }
     
-    func uploader(_ url: URL) async  {
-        let acces = url.startAccessingSecurityScopedResource()
-        defer {
-            if acces {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-
-        do {
-            let contenu = try Data(contentsOf: url)
-            let typeMIME = UTType(filenameExtension: url.pathExtension)?
-                .preferredMIMEType ?? "application/octet-stream"
-
-            let donnees: [String: AnyCodable] = [
-                "fichier": AnyCodable(url.lastPathComponent),
-                "typeMIME": AnyCodable(typeMIME),
-                "encodage": AnyCodable("base64"),
-                "contenu": AnyCodable(contenu.base64EncodedString())
-            ]
-            uploadata = donnees
-            //print(donnees["fichier"] ?? "none")
-            await executer("U")
-        } catch {
-            print("Erreur upload :", error)
-        }
-    }
+   
 }
 
 #Preview {
-    SecretNetwork()
+    SecretNetwork().frame(width:600, height:300)
 }

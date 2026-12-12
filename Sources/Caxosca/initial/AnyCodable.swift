@@ -1,17 +1,10 @@
 //
-//  Client.swift
-//  testCaxosca
+//  AnyCodable.swift
+//  Caxosca
 //
-//  Created by Herve Crespel on 19/11/2026.
+//  Created by Herve Crespel on 27/11/2026.
 //
-
 import Foundation
-
-struct Osca: Codable {
-    let actions: [String]       // codes des actions possibles
-    let data: [String: AnyCodable]
-    let secret: String
-}
 
 // Permet de décoder des données JSON de types variés.
 struct AnyCodable: Codable {
@@ -75,7 +68,3 @@ struct AnyCodable: Codable {
         }
     }
 }
-
-
-
-

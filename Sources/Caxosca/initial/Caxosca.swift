@@ -41,7 +41,7 @@ final class Caxosca: ObservableObject {
     private func envoyer(
         action: String,
         data: [String: AnyCodable]
-    ) async throws -> Osca {
+    ) async throws -> Osca0 {
 
         let cle = action == "L"
             ? cleAcces
@@ -96,7 +96,7 @@ final class Caxosca: ObservableObject {
             }
 
             let osca = try JSONDecoder().decode(
-                Osca.self,
+                Osca0.self,
                 from: responseData
             )
 
@@ -120,7 +120,7 @@ final class Caxosca: ObservableObject {
     // Ouverture du dialogue.
     func ouvrir(
         data: [String: AnyCodable] = [:]
-    ) async throws -> Osca {
+    ) async throws -> Osca0 {
 
         guard !dialogueOuvert else {
             throw CaxoscaError.dialogueDejaOuvert
@@ -140,7 +140,7 @@ final class Caxosca: ObservableObject {
     func executer(
         _ action: String,
         data: [String: AnyCodable] = [:]
-    ) async throws -> Osca {
+    ) async throws -> Osca0 {
 
         guard dialogueOuvert else {
             throw CaxoscaError.dialogueFerme
