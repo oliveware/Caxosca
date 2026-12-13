@@ -20,50 +20,48 @@ struct ActionSecrete: Codable {
     ]
     
     var code: String
-    var key: String?
-    var content: String?
-    var type: String?
-    var codage:String?
+    var data = ActionData()
     
     init() { code = "L" }
     
     init(key: String, content: String, type: String, codage: String) {
         code = "T"
-        self.key = key
-        self.content = content
-        self.type = type
-        self.codage = codage
+        data.key = key
+        data.content = content
+        data.type = type
+        data.codage = codage
     }
     
     init(_ code:String, key: String, type: String) {
         self.code = code
-        self.key = key
-        self.type = type
+        data.key = key
+        data.type = type
     }
     
     init(content: String, type: String) {
         code = "N"
-        self.content = content
-        self.type = type
+        data.content = content
+        data.type = type
     }
     
     init(key: String, content:String, type: String) {
         code = "M"
-        self.key = key
-        self.content = content
-        self.type = type
+        data.key = key
+        data.content = content
+        data.type = type
     }
     
     init(key: String) {
         code = "S"
-        self.key = key
+        data.key = key
     }
     
     init(key: String, content:String) {
         code = "P"
-        self.key = key
-        self.content = content
+        data.key = key
+        data.content = content
     }
+    
     
     /*var data: [String: AnyCodable] {
         var data: [String: AnyCodable] = [:]

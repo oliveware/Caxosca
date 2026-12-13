@@ -49,9 +49,10 @@ public struct Secret: View {
                     }
                 }
             } else {
-                
-                Text("Actions disponibles :")
-                    .font(.headline)
+                if client.actions.count > 0 {
+                    Text("Actions disponibles :")
+                        .font(.headline)
+                }
                 HStack{
                     ForEach(client.actions, id: \.self) { action in
                         if action == "T" {
@@ -107,7 +108,7 @@ public struct Secret: View {
         do {
             let osca = try await client.ouvrir()
 
-            resultat = String( describing: osca )
+            resultat = String( osca.data )
 
             erreur = ""
 
@@ -120,16 +121,16 @@ public struct Secret: View {
         do {
             var action:ActionSecrete
             switch codaction {
-            case "D" : action = ActionSecrete("D",key:"assurances", type:"articleref")
-            case "V" : action = ActionSecrete("V", key:"P1", type:"P")
+            case "D" : action = ActionSecrete("D",key:"assurances", type:"A")
+            case "V" : action = ActionSecrete("V", key:"P1", type:"V")
             case "N" : action = ActionSecrete(content:versement, type:"P")
-            case "M" : action = ActionSecrete(key:"P1", content:vupdate, type:"P")
+            case "M" : action = ActionSecrete(key:"2", content:vupdate, type:"V")
             default: action = ActionSecrete()
             }
 
-            let osca = try await client.executer( action )
+            let osca = try await client.executer( action.data, action.code )
 
-            resultat = String(
+            resultat = String( describing:
                 osca.data
             )
 

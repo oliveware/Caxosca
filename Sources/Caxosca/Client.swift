@@ -27,7 +27,7 @@ final class Client: ObservableObject {
     // Structure d'une requête CAXO.
     private struct Caxo: Encodable {
         let action: String
-        let data: String
+        let data: ActionData
         let secret: String
     }
 
@@ -38,7 +38,7 @@ final class Client: ObservableObject {
     }
 
     // Envoi d'une requête et réception d'OSCA.
-    private func envoyer( _ action: String, _ code : String
+    private func envoyer( _ data: ActionData, _ code : String
     ) async throws -> Osca {
 
         let cle = code == "L"
@@ -60,7 +60,7 @@ final class Client: ObservableObject {
 
         let caxo = Caxo(
             action: code,
-            data: action,
+            data: data,
             secret: cle
         )
 
@@ -97,6 +97,8 @@ final class Client: ObservableObject {
                 Osca.self,
                 from: responseData
             )
+            
+            
 
             // Mise à jour de la clé uniquement après décodage valide.
             secret = osca.secret
@@ -122,28 +124,23 @@ final class Client: ObservableObject {
             throw CaxoscaError.dialogueDejaOuvert
         }
         dialogueOuvert = true
-        let empty = try JSONEncoder().encode("")
-        let string = String(decoding:empty, as: UTF8.self)
         
-        return try await envoyer( string, "L" )
+        return try await envoyer( ActionData(), "L" )
     }
 
     // Exécution d'une action.
-    func executer( _ action: ActionSecrete
+    func executer( _ data: ActionData, _ code:String
     ) async throws -> Osca {
 
         guard dialogueOuvert else {
             throw CaxoscaError.dialogueFerme
         }
 
-        guard actions.contains(action.code) else {
+        guard actions.contains(code) else {
             throw CaxoscaError.actionNonAutorisee
         }
         
-        let json = try JSONEncoder().encode(action)
-        let string = String(decoding:json, as: UTF8.self)
-
-        return try await envoyer( string, action.code )
+        return try await envoyer( data, code )
     }
 
     // Fermeture locale du dialogue.
