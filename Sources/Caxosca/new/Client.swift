@@ -123,7 +123,7 @@ final class Client: ObservableObject {
         }
         dialogueOuvert = true
         
-        return try await envoyer( "{}", "L" )
+        return try await envoyer( "", "L" )
     }
 
     // Exécution d'une action.
