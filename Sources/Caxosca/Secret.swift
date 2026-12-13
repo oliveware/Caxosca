@@ -16,36 +16,40 @@ public struct Secret: View {
     )
     @State var action: ActionSecrete
     @Binding private var resultat : String
+    @Binding var cancel: Bool
     @State private var erreur = ""
 
-    public init(_ action: ActionSecrete, _ resultat:Binding<String>){
+    public init(_ action: ActionSecrete, _ resultat:Binding<String>, _ cancel:Binding<Bool>){
         self.action = action
         _resultat = resultat
+        _cancel = cancel
     }
     public var body:some View {
-        VStack{
+        
             if client.serveurIndisponible {
-                
-                Label {
-                    Text("Coffre-fort arrêté ou inaccessible")
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                }
-                .foregroundColor(.red)
-                Button("restart"){
-                    client.serveurIndisponible = false
-                    client.fermer()
-                }
-                
-            } else {
-                Button(ActionSecrete.all[action.code] ?? "valider") {
-                    Task {
-                        await traiter()
+                VStack{
+                    Label {
+                        Text("Coffre-fort arrêté ou inaccessible")
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                    }
+                    .foregroundColor(.red)
+                    Button("restart"){
+                        client.serveurIndisponible = false
+                        client.fermer()
                     }
                 }
-                
+            } else {
+                HStack {
+                    Button("annuler") { cancel = true }
+                    Spacer()
+                    Button("valider") {
+                        Task { await traiter() }
+                    }
+                }.padding(.horizontal, 50)
+            
             }
-        }
+        
     }
     
     private func traiter() async {
@@ -55,6 +59,7 @@ public struct Secret: View {
         } catch {
             erreur = error.localizedDescription
         }
+        cancel = false
     }
     
    
@@ -64,13 +69,19 @@ struct SecretPreview: View {
     
     var action : ActionSecrete
     @State var resultat = ""
+    @State var cancel = false
+    
     init (_ action:ActionSecrete) {
         self.action = action
     }
     var body:some View {
-        VStack {
-            Secret(action, $resultat)
-            Text(resultat)
+        VStack(spacing:30) {
+            Text(ActionSecrete.all[action.code] ?? "?").font(.title)
+            
+            Secret(action, $resultat, $cancel)
+            if !cancel {
+                Text(resultat)
+            }
         }
     }
 }
