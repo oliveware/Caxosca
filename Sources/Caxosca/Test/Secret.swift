@@ -144,5 +144,5 @@ public struct Secret: View {
 }
 
 #Preview {
-    SecretNetwork().frame(width:600, height:300)
+    Secret().frame(width:600, height:300)
 }

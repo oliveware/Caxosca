@@ -122,8 +122,10 @@ final class Client: ObservableObject {
             throw CaxoscaError.dialogueDejaOuvert
         }
         dialogueOuvert = true
+        let empty = try JSONEncoder().encode("")
+        let string = String(decoding:empty, as: UTF8.self)
         
-        return try await envoyer( "", "L" )
+        return try await envoyer( string, "L" )
     }
 
     // Exécution d'une action.
