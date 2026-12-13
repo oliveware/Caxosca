@@ -6,7 +6,7 @@
 //
 import SwiftUI
 
-struct ActionSecrete: Codable {
+public struct ActionSecrete: Codable {
     static let all = [
     "L" : "Login",
     "U" : "Ranger",

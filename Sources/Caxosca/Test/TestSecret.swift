@@ -8,7 +8,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-public struct Secret: View {
+public struct TestSecret: View {
 
     @StateObject private var client = Client(
         url: URL(string: "http://192.168.1.41:3500/private")!,
@@ -130,10 +130,7 @@ public struct Secret: View {
 
             let osca = try await client.executer( action.data, action.code )
 
-            resultat = String( describing:
-                osca.data
-            )
-
+            resultat = osca.data
             erreur = ""
 
         } catch {
@@ -145,5 +142,5 @@ public struct Secret: View {
 }
 
 #Preview {
-    Secret().frame(width:600, height:300)
+    TestSecret().frame(width:600, height:300)
 }

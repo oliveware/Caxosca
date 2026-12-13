@@ -149,6 +149,28 @@ final class Client: ObservableObject {
         actions = []
         dialogueOuvert = false
     }
+    
+    func traiter(_ data:ActionData, _ code:String) async throws -> String? {
+        do {
+            
+            let open = try await ouvrir()
+            
+            guard open.actions.contains(code) else {
+                throw CaxoscaError.actionNonAutorisee
+            }
+
+            let osca = try await executer( data, code )
+
+            fermer()
+            messageErreur = ""
+            
+            return osca.data
+
+        } catch {
+            messageErreur = error.localizedDescription
+            return nil
+        }
+    }
 }
 
 
