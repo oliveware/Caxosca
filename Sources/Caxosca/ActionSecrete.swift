@@ -32,7 +32,7 @@ public struct ActionSecrete: Codable {
     
     init() { code = "L" }
     
-    init(key: String, content: String, type: String, codage: String) {
+    public init(key: String, content: String, type: String, codage: String) {
         code = "T"
         data.key = key
         data.content = content
@@ -40,37 +40,37 @@ public struct ActionSecrete: Codable {
         data.codage = codage
     }
     
-    init(_ code:String, key: String, type: String) {
+    public init(_ code:String, key: String, type: String) {
         self.code = code
         data.key = key
         data.type = type
     }
     
-    init(content: String, type: String) {
+    public init(content: String, type: String) {
         code = "N"
         data.content = content
         data.type = type
     }
     
-    init(key: String, content:String, type: String) {
+    public init(key: String, content:String, type: String) {
         code = "M"
         data.key = key
         data.content = content
         data.type = type
     }
     
-    init(key: String) {
+    public init(key: String) {
         code = "S"
         data.key = key
     }
     
-    init(key: String, content:String) {
+    public init(key: String, content:String) {
         code = "P"
         data.key = key
         data.content = content
     }
     
-    func traiter(_ user:String) async -> (s:String, err:String) {
+    public func traiter(_ user:String) async -> (s:String, err:String) {
         do {
             if let success = try await ActionSecrete.client(user).traiter( data, code ) {
                 return (s:success, err:"")
