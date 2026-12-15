@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 
 public struct TestSecret: View {
 
-    @StateObject private var client = Client(
+    @StateObject private var client = Caxosca(
         url: URL(string: "http://192.168.1.41:3500/private")!,
         cleAcces: "cle123"
     )

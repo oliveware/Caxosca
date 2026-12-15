@@ -9,6 +9,12 @@ import Combine
 
 @MainActor
 final class Caxosca: ObservableObject {
+    static func secret(_ user:String) -> Caxosca {
+        return Caxosca(
+            url: URL(string: "http://192.168.1.41:3500/private")!,
+            cleAcces: user
+        )
+    }
 
     @Published private(set) var secret: String?
     @Published private(set) var actions: [String] = []
@@ -27,7 +33,7 @@ final class Caxosca: ObservableObject {
     // Structure d'une requête CAXO.
     private struct Caxo: Encodable {
         let action: String
-        let data: [String: AnyCodable]
+        let data: ActionData
         let secret: String
     }
 
@@ -38,12 +44,10 @@ final class Caxosca: ObservableObject {
     }
 
     // Envoi d'une requête et réception d'OSCA.
-    private func envoyer(
-        action: String,
-        data: [String: AnyCodable]
-    ) async throws -> Osca0 {
+    private func envoyer( _ data: ActionData, _ code : String
+    ) async throws -> Osca {
 
-        let cle = action == "L"
+        let cle = code == "L"
             ? cleAcces
             : secret
 
@@ -61,7 +65,7 @@ final class Caxosca: ObservableObject {
         )
 
         let caxo = Caxo(
-            action: action,
+            action: code,
             data: data,
             secret: cle
         )
@@ -96,9 +100,11 @@ final class Caxosca: ObservableObject {
             }
 
             let osca = try JSONDecoder().decode(
-                Osca0.self,
+                Osca.self,
                 from: responseData
             )
+            
+            
 
             // Mise à jour de la clé uniquement après décodage valide.
             secret = osca.secret
@@ -118,42 +124,29 @@ final class Caxosca: ObservableObject {
     }
 
     // Ouverture du dialogue.
-    func ouvrir(
-        data: [String: AnyCodable] = [:]
-    ) async throws -> Osca0 {
+    func ouvrir() async throws -> Osca {
 
         guard !dialogueOuvert else {
             throw CaxoscaError.dialogueDejaOuvert
         }
-
-        let osca = try await envoyer(
-            action: "L",
-            data: data
-        )
-
         dialogueOuvert = true
-
-        return osca
+        
+        return try await envoyer( ActionData(), "L" )
     }
 
     // Exécution d'une action.
-    func executer(
-        _ action: String,
-        data: [String: AnyCodable] = [:]
-    ) async throws -> Osca0 {
+    func executer( _ data: ActionData, _ code:String
+    ) async throws -> Osca {
 
         guard dialogueOuvert else {
             throw CaxoscaError.dialogueFerme
         }
 
-        guard actions.contains(action) else {
+        guard actions.contains(code) else {
             throw CaxoscaError.actionNonAutorisee
         }
-
-        return try await envoyer(
-            action: action,
-            data: data
-        )
+        
+        return try await envoyer( data, code )
     }
 
     // Fermeture locale du dialogue.
@@ -161,6 +154,28 @@ final class Caxosca: ObservableObject {
         secret = nil
         actions = []
         dialogueOuvert = false
+    }
+    
+    func traiter(_ data:ActionData, _ code:String) async throws -> String? {
+        do {
+            
+            let open = try await ouvrir()
+            
+            guard open.actions.contains(code) else {
+                throw CaxoscaError.actionNonAutorisee
+            }
+
+            let osca = try await executer( data, code )
+
+            fermer()
+            messageErreur = ""
+            
+            return osca.data
+
+        } catch {
+            messageErreur = error.localizedDescription
+            return nil
+        }
     }
 }
 

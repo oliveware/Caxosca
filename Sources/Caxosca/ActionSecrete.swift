@@ -6,6 +6,7 @@
 //
 import SwiftUI
 
+@MainActor
 public struct ActionSecrete: Codable {
     static let all = [
     "L" : "Login",
@@ -18,6 +19,13 @@ public struct ActionSecrete: Codable {
     "S" : "Créer",
     "P" : "Activer",
     ]
+    
+    static func client(_ user:String) -> Caxosca {
+        return Caxosca(
+            url: URL(string: "http://192.168.1.41:3500/private")!,
+            cleAcces: user
+        )
+    }
     
     var code: String
     var data = ActionData()
@@ -62,6 +70,18 @@ public struct ActionSecrete: Codable {
         data.content = content
     }
     
+    func traiter(_ user:String) async -> (s:String, err:String) {
+        do {
+            if let success = try await ActionSecrete.client(user).traiter( data, code ) {
+                return (s:success, err:"")
+            } else {
+                return (s:"", err:"échec")
+            }
+        } catch {
+            return (s:"", err : error.localizedDescription)
+        }
+    }
+
     
     /*var data: [String: AnyCodable] {
         var data: [String: AnyCodable] = [:]

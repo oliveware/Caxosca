@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 
 public struct Secret: View {
 
-    @StateObject private var client = Client(
+    @StateObject private var client = Caxosca(
         url: URL(string: "http://192.168.1.41:3500/private")!,
         cleAcces: "cle123"
     )
@@ -61,8 +61,6 @@ public struct Secret: View {
         }
         cancel = false
     }
-    
-   
 }
 
 struct SecretPreview: View {
@@ -79,9 +77,8 @@ struct SecretPreview: View {
             Text(ActionSecrete.all[action.code] ?? "?").font(.title)
             
             Secret(action, $resultat, $cancel)
-            if !cancel {
-                Text(resultat)
-            }
+            
+            if !cancel {  Text(resultat) }
         }
     }
 }
