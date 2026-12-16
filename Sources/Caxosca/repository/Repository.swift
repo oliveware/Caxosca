@@ -8,8 +8,8 @@
 import Foundation
 import Combine
 
-@MainActor
-final class Repository: ObservableObject {
+/*@MainActor
+final class Repository {
     private let api: ClientProtocol
 
     init(api: ClientProtocol) {
@@ -20,7 +20,7 @@ final class Repository: ObservableObject {
         let action = ActionAcces(key:"products", type:"J"  )
         return try await api.traiter(action.data, action.code)
     }
-}
+}*/
 
 
 

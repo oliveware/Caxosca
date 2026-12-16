@@ -52,9 +52,10 @@ public struct TestAcces: View {
     
     private func traiter() async {
         do {
-            let repo = Repository(api: client)
-            resultat = try await repo.fetch() ?? ""
-
+          //  let repo = Repository(api: client)
+            let action = ActionAcces(key:"products", type:"J"  )
+          //  resultat = try await repo.fetch() ?? ""
+            resultat = try await client.traiter(action.data, action.code) ?? "échec"
         } catch {
             erreur = error.localizedDescription
         }
