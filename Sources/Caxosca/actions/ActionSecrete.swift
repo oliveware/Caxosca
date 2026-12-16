@@ -23,7 +23,7 @@ public struct ActionSecrete: Codable {
     static func client(_ user:String) -> Caxosca {
         return Caxosca(
             url: URL(string: "http://192.168.1.41:3500/private")!,
-            cleAcces: user
+            userkey: user
         )
     }
     

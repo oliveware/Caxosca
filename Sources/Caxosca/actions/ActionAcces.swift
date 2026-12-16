@@ -18,31 +18,28 @@ struct ActionAcces {
     ]
     
     var code: String
-    var key: String?
-    var content: String?
-    var type: String?
-    var codage:String?
+    var data = ActionData()
     
     init() { code = "L" }
     
     init(key: String, content: String, type: String, codage: String) {
         code = "T"
-        self.key = key
-        self.content = content
-        self.type = type
-        self.codage = codage
+        data.key = key
+        data.content = content
+        data.type = type
+        data.codage = codage
     }
     
-    init(code:String, key: String, type: String) {
-        self.code = code
-        self.key = key
-        self.type = type
+    init(key: String, type: String) {
+        code = "D"
+        data.key = key
+        data.type = type
     }
     
     init(code:String, key: String, content: String) {
         self.code = code
-        self.key = key
-        self.content = content
+        data.key = key
+        data.content = content
     }
 
 }

@@ -8,11 +8,13 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+
+// test brut
 public struct TestSecret: View {
 
     @StateObject private var client = Caxosca(
         url: URL(string: "http://192.168.1.41:3500/private")!,
-        cleAcces: "cle123"
+        userkey: "cle123"
     )
 
     @State private var resultat = ""

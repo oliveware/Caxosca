@@ -8,11 +8,11 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+// première architecture
 public struct Secret: View {
 
     @StateObject private var client = Caxosca(
-        url: URL(string: "http://192.168.1.41:3500/private")!,
-        cleAcces: "cle123"
+        APIConfiguration.secret
     )
     @State var action: ActionSecrete
     @Binding private var resultat : String

@@ -8,13 +8,7 @@ import Foundation
 import Combine
 
 @MainActor
-final class Caxosca: ObservableObject {
-    static func secret(_ user:String) -> Caxosca {
-        return Caxosca(
-            url: URL(string: "http://192.168.1.41:3500/private")!,
-            cleAcces: user
-        )
-    }
+final class Caxosca: ObservableObject, ClientProtocol {
 
     @Published private(set) var secret: String?
     @Published private(set) var actions: [String] = []
@@ -23,11 +17,16 @@ final class Caxosca: ObservableObject {
     @Published var messageErreur: String?
 
     private let url: URL
-    private let cleAcces: String
+    private let userkey: String
+    
+    init(_ config:APIConfiguration) {
+        url = config.endpoint
+        userkey = config.userkey
+    }
 
-    init(url: URL, cleAcces: String) {
+    init(url: URL, userkey: String) {
         self.url = url
-        self.cleAcces = cleAcces
+        self.userkey = userkey
     }
 
     // Structure d'une requête CAXO.
@@ -48,7 +47,7 @@ final class Caxosca: ObservableObject {
     ) async throws -> Osca {
 
         let cle = code == "L"
-            ? cleAcces
+            ? userkey
             : secret
 
         guard let cle else {

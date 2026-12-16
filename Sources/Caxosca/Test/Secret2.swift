@@ -8,6 +8,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+// vue offrant deux boutons : cancel et valider
 public struct Secret2: View {
 
     @State var action: ActionSecrete
