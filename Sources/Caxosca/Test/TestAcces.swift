@@ -72,11 +72,11 @@ struct TestAccesPreview: View {
             
             TestAcces($resultat, $cancel)
             
-            if !cancel {  Text(resultat) }
+            if !cancel {  ScrollView {Text(resultat) } }
         }
     }
 }
 
 #Preview ("lire"){
-    TestAccesPreview()
+    TestAccesPreview().frame(height:400)
 }

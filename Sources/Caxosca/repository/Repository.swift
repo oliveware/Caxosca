@@ -17,7 +17,7 @@ final class Repository: ObservableObject {
     }
 
     func fetch() async throws -> String? {
-        let action = ActionAcces(key:"products", type:""  )
+        let action = ActionAcces(key:"products", type:"J"  )
         return try await api.traiter(action.data, action.code)
     }
 }
