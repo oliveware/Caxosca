@@ -14,39 +14,48 @@ public struct TestAcces: View {
     @StateObject private var client = Caxosca(
         APIConfiguration.acces
     )
-    @Binding private var resultat : String
+    @State private var resultat = ""
     @Binding var cancel: Bool
     @State private var erreur = ""
 
-    public init( _ resultat:Binding<String>, _ cancel:Binding<Bool>){
-        _resultat = resultat
+    public init(  _ cancel:Binding<Bool>){
         _cancel = cancel
     }
     public var body:some View {
-        
+        VStack{
             if client.serveurIndisponible {
-                VStack{
-                    Label {
-                        Text("Coffre-fort arrêté ou inaccessible")
-                    } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                    }
-                    .foregroundColor(.red)
-                    Button("restart"){
-                        client.serveurIndisponible = false
-                        client.fermer()
-                    }
+                
+                Label {
+                    Text("Coffre-fort arrêté ou inaccessible")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
                 }
+                .foregroundColor(.red)
+                Button("restart"){
+                    client.serveurIndisponible = false
+                    client.fermer()
+                }
+                
             } else {
                 HStack {
-                    Button("annuler") { cancel = true }
+                    Button("annuler") { cancel = true ; resultat = "" }
                     Spacer()
-                    Button("valider") {
+                    Button("direct") {
                         Task { await traiter() }
                     }
+                    Button("repo") {
+                        Task { await repo() }
+                    }
+                    Button("repo brut") {
+                        Task { await repobrut() }
+                    }
                 }.padding(.horizontal, 50)
-            
+                
+                ScrollView {Text(resultat) }
+                Spacer()
+                Text(erreur).foregroundColor(.pink)
             }
+        }
         
     }
     
@@ -61,20 +70,44 @@ public struct TestAcces: View {
         }
         cancel = false
     }
+    
+    private func repo() async {
+        do {
+            let repo = Repository<Product>(api: client)
+
+            let products = try await repo.fetch("products")
+            var show = String(products.count)
+            for i in 0..<products.count {
+                show = show + products[i].show + "\n"
+            }
+            resultat = show + String(describing: products)
+            
+        } catch {
+            erreur = error.localizedDescription
+        }
+        cancel = false
+    }
+    private func repobrut() async {
+        do {
+            let repo = Repository<Product>(api: client)
+
+            let products = try await repo.fetch("products")
+            resultat = "brut\n" + String(describing: products)
+            
+        } catch {
+            erreur = error.localizedDescription
+        }
+        cancel = false
+    }
+
 }
 
 struct TestAccesPreview: View {
 
-    @State var resultat = ""
     @State var cancel = false
 
     var body:some View {
-        VStack(spacing:30) {
-            
-            TestAcces($resultat, $cancel)
-            
-            if !cancel {  ScrollView {Text(resultat) } }
-        }
+        TestAcces($cancel)
     }
 }
 

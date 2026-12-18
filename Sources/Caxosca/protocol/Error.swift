@@ -23,6 +23,8 @@ enum CaxoscaError: Error {
     case dialogueFerme
     case actionNonAutorisee
     
+    case echectraiter
+    case echectransform
     case jsonInvalide(String)
     case decoding(Error)
     case encoding(Error)
@@ -42,7 +44,10 @@ enum CaxoscaError: Error {
         case .reponseHTTP(let code, let message):
             return "Erreur HTTP \(code) : \(message)"
        
-
+        case .echectraiter:
+            return "échec traiter"
+        case .echectransform:
+            return "échec transformation"
         case .reponseInvalide:
             return "La réponse du serveur est incomplète"
         case .cleAbsente:

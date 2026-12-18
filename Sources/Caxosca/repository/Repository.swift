@@ -8,19 +8,78 @@
 import Foundation
 import Combine
 
-/*@MainActor
-final class Repository {
+
+@MainActor
+public final class Repository<T:Codable> {
     private let api: ClientProtocol
 
     init(api: ClientProtocol) {
         self.api = api
     }
+    
 
-    func fetch() async throws -> String? {
-        let action = ActionAcces(key:"products", type:"J"  )
-        return try await api.traiter(action.data, action.code)
+   public func fetch(_ name:String) async throws -> [T] {
+        let action = ActionAcces(key:name, type:"J"  )
+        guard let string = try await api.traiter(action.data, action.code)
+                else {
+                    throw CaxoscaError.echectraiter
+                }
+        guard let data = string.data(using: .utf8) else {
+            throw CaxoscaError.echectransform
+        }
+        do {
+            return try JSONDecoder.api.decode([T].self, from: data)
+        } catch {
+            throw CaxoscaError.decoding(error)
+        }
     }
-}*/
+    
+    public func read(_ id:String, _ type:String) async throws -> T {
+        let action = ActionSecrete("V", key:id, type:type)
+        guard let string = try await api.traiter(action.data, action.code)
+                else {
+                    throw CaxoscaError.echectraiter
+                }
+        guard let data = string.data(using: .utf8) else {
+            throw CaxoscaError.echectransform
+        }
+        do {
+            return try JSONDecoder.api.decode(T.self, from: data)
+        } catch {
+            throw CaxoscaError.decoding(error)
+        }
+    }
+    public func create(_ item:T, _ type:String) async throws -> String {
+        let data: Data
+        do {
+            data = try JSONEncoder.api.encode(item)
+        } catch {
+            throw CaxoscaError.encoding(error)
+        }
+        guard let string = String(data: data, encoding: .utf8)
+                else { throw CaxoscaError.echectransform }
+        let action = ActionSecrete(content:string, type:type)
+        guard let id = try await api.traiter(action.data, action.code)
+                else {
+                    throw CaxoscaError.echectraiter
+                }
+        return id
+    }
+    public func update(_ id:String, _ item:T, _ type:String) async throws -> Bool {
+        let data: Data
+        do {
+            data = try JSONEncoder.api.encode(item)
+        } catch {
+            throw CaxoscaError.encoding(error)
+        }
+        guard let string = String(data: data, encoding: .utf8)
+                else { throw CaxoscaError.echectransform }
+        let action = ActionSecrete(key:id, content:string, type:type)
+        guard let response = try await api.traiter(action.data, action.code)
+            else { throw CaxoscaError.echectraiter }
+        return response == "done"
+    }
+}
 
 
 

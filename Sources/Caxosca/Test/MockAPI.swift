@@ -67,6 +67,10 @@ struct Product: Identifiable, Codable, Hashable, Sendable {
         self.imageURL = imageURL
         self.rating = rating
     }
+    
+    var show: String {
+        name + " : " + description
+    }
 }
 
 enum ProductFixtures {
