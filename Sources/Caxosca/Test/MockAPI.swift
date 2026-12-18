@@ -38,12 +38,12 @@ struct MockRESTClient: RESTProtocol {
     }
 }*/
 
-struct Product: Identifiable, Codable, Hashable, Sendable {
-    let id: UUID
+struct Product:  Codable, Hashable, Sendable {
+    //let id: UUID
     let name: String
     let category: String
     let price: Decimal
-    let currency: String
+    let currency: String?
     let description: String
     let imageURL: URL?
     let rating: Double
@@ -58,7 +58,7 @@ struct Product: Identifiable, Codable, Hashable, Sendable {
         imageURL: URL? = nil,
         rating: Double = 4.5
     ) {
-        self.id = UUID()
+       // self.id = UUID()
         self.name = name
         self.category = category
         self.price = price
@@ -69,7 +69,7 @@ struct Product: Identifiable, Codable, Hashable, Sendable {
     }
     
     var show: String {
-        name + " : " + description
+        name + "\n\t" + description
     }
 }
 

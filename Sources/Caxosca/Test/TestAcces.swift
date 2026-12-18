@@ -38,8 +38,7 @@ public struct TestAcces: View {
                 
             } else {
                 HStack {
-                    Button("annuler") { cancel = true ; resultat = "" }
-                    Spacer()
+                    
                     Button("direct") {
                         Task { await traiter() }
                     }
@@ -53,6 +52,7 @@ public struct TestAcces: View {
                 
                 ScrollView {Text(resultat) }
                 Spacer()
+                Button("annuler") { cancel = true ; resultat = "" }
                 Text(erreur).foregroundColor(.pink)
             }
         }
@@ -76,11 +76,11 @@ public struct TestAcces: View {
             let repo = Repository<Product>(api: client)
 
             let products = try await repo.fetch("products")
-            var show = String(products.count)
+            var show = String(products.count) + " produits\n\n"
             for i in 0..<products.count {
                 show = show + products[i].show + "\n"
             }
-            resultat = show + String(describing: products)
+            resultat = show
             
         } catch {
             erreur = error.localizedDescription
@@ -112,5 +112,5 @@ struct TestAccesPreview: View {
 }
 
 #Preview ("lire"){
-    TestAccesPreview().frame(height:400)
+    TestAccesPreview().frame(width:400,height:400)
 }
