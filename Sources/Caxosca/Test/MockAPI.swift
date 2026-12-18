@@ -39,7 +39,7 @@ struct MockRESTClient: RESTProtocol {
 }*/
 
 struct Product:  Codable, Hashable, Sendable {
-    //let id: UUID
+    let id: UUID
     let name: String
     let category: String
     let price: Decimal
@@ -58,7 +58,7 @@ struct Product:  Codable, Hashable, Sendable {
         imageURL: URL? = nil,
         rating: Double = 4.5
     ) {
-       // self.id = UUID()
+        self.id = UUID()
         self.name = name
         self.category = category
         self.price = price
