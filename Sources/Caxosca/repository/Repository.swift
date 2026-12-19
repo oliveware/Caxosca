@@ -65,7 +65,7 @@ public final class Repository<T:Codable> {
                 }
         return id
     }
-    public func update(_ id:String, _ item:T, _ type:String) async throws -> Bool {
+    public func update(_ id:Int, _ item:T, _ type:String) async throws -> Bool {
         let api = Caxosca( APIConfiguration.secret )
         let data: Data
         do {
@@ -75,7 +75,7 @@ public final class Repository<T:Codable> {
         }
         guard let string = String(data: data, encoding: .utf8)
                 else { throw CaxoscaError.echectransform }
-        let action = ActionSecrete(key:id, content:string, type:type)
+        let action = ActionSecrete(key:String(id), content:string, type:type)
         guard let response = try await api.traiter(action.data, action.code)
             else { throw CaxoscaError.echectraiter }
         return response == "done"
