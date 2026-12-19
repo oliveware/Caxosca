@@ -32,9 +32,9 @@ public final class Repository<T:Codable> {
         }
     }
     
-    public func read(_ id:String, _ type:String) async throws -> T {
+    public func read(_ id:Int, _ type:String) async throws -> T {
         let api = Caxosca( APIConfiguration.secret )
-        let action = ActionSecrete("V", key:id, type:type)
+        let action = ActionSecrete("V", key:String(id), type:type)
         guard let string = try await api.traiter(action.data, action.code)
                 else {
                     throw CaxoscaError.echectraiter
