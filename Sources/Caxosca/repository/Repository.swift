@@ -48,7 +48,7 @@ public final class Repository<T:Codable> {
             throw CaxoscaError.decoding(error)
         }
     }
-    public func create(_ item:T, _ type:String) async throws -> String {
+    public func create(_ item:T, _ type:String) async throws -> Int {
         let api = Caxosca( APIConfiguration.secret )
         let data: Data
         do {
@@ -63,7 +63,7 @@ public final class Repository<T:Codable> {
                 else {
                     throw CaxoscaError.echectraiter
                 }
-        return id
+        return Int(id) ?? 0
     }
     public func update(_ id:Int, _ item:T, _ type:String) async throws -> Bool {
         let api = Caxosca( APIConfiguration.secret )
