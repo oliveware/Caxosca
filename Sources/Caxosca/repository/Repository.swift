@@ -12,7 +12,7 @@ import Combine
 @MainActor
 public final class Repository<T:Codable> {
 
-    init() {}
+   public init() {}
     
 
    public func fetch(_ name:String) async throws -> [T] {
