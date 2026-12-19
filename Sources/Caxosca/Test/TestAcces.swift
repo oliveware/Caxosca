@@ -73,7 +73,7 @@ public struct TestAcces: View {
     
     private func repo() async {
         do {
-            let repo = Repository<Product>(api: client)
+            let repo = Repository<Product>()
 
             let products = try await repo.fetch("products")
             var show = String(products.count) + " produits\n\n"
@@ -89,7 +89,7 @@ public struct TestAcces: View {
     }
     private func repobrut() async {
         do {
-            let repo = Repository<Product>(api: client)
+            let repo = Repository<Product>()
 
             let products = try await repo.fetch("products")
             resultat = "brut\n" + String(describing: products)

@@ -62,7 +62,7 @@ enum CaxoscaError: Error {
             
         case .jsonInvalide(let message):
             return "Réponse JSON invalide : \(message)"
-        case .decoding(let error): return "Impossible de  décoder\n\(error)"
+        case .decoding(let error): return "Impossible de  décoder\n\(String(describing:error))"
         case .encoding(let error): return "Impossible de coder\n\(error)"
         }
     }

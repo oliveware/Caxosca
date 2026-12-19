@@ -6,22 +6,6 @@
 //
 
 import Foundation
-
-extension JSONEncoder {
-    static var api: JSONEncoder {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        return encoder
-    }
-}
-
-extension JSONDecoder {
-    static var api: JSONDecoder {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return decoder
-    }
-}
 /*
 struct MockRESTClient: RESTProtocol {
     func get<T: Decodable>(_ path: String) async throws -> T {
@@ -39,7 +23,7 @@ struct MockRESTClient: RESTProtocol {
 }*/
 
 struct Product:  Codable, Hashable, Sendable {
-    let id: UUID
+    //let id: UUID
     let name: String
     let category: String
     let price: Decimal
@@ -58,7 +42,7 @@ struct Product:  Codable, Hashable, Sendable {
         imageURL: URL? = nil,
         rating: Double = 4.5
     ) {
-        self.id = UUID()
+       // self.id = UUID()
         self.name = name
         self.category = category
         self.price = price

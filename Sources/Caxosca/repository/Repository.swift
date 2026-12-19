@@ -11,14 +11,12 @@ import Combine
 
 @MainActor
 public final class Repository<T:Codable> {
-    private let api: ClientProtocol
 
-    init(api: ClientProtocol) {
-        self.api = api
-    }
+    init() {}
     
 
    public func fetch(_ name:String) async throws -> [T] {
+       let api = Caxosca( APIConfiguration.acces )
         let action = ActionAcces(key:name, type:"J"  )
         guard let string = try await api.traiter(action.data, action.code)
                 else {
@@ -35,6 +33,7 @@ public final class Repository<T:Codable> {
     }
     
     public func read(_ id:String, _ type:String) async throws -> T {
+        let api = Caxosca( APIConfiguration.secret )
         let action = ActionSecrete("V", key:id, type:type)
         guard let string = try await api.traiter(action.data, action.code)
                 else {
@@ -50,6 +49,7 @@ public final class Repository<T:Codable> {
         }
     }
     public func create(_ item:T, _ type:String) async throws -> String {
+        let api = Caxosca( APIConfiguration.secret )
         let data: Data
         do {
             data = try JSONEncoder.api.encode(item)
@@ -66,6 +66,7 @@ public final class Repository<T:Codable> {
         return id
     }
     public func update(_ id:String, _ item:T, _ type:String) async throws -> Bool {
+        let api = Caxosca( APIConfiguration.secret )
         let data: Data
         do {
             data = try JSONEncoder.api.encode(item)
