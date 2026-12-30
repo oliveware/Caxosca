@@ -22,46 +22,35 @@ public final class Repository<T:Codable> {
                 else {
                     throw CaxoscaError.echectraiter
                 }
-        guard let data = string.data(using: .utf8) else {
-            throw CaxoscaError.echectransform
-        }
-        do {
-            return try JSONDecoder.api.decode([T].self, from: data)
-        } catch {
-            throw CaxoscaError.decoding(error)
-        }
+       return try decoder(string)
     }
     
     public func read(_ id:Int, _ type:String) async throws -> T {
-        let api = Caxosca( APIConfiguration.secret )
         let action = ActionSecrete("V", key:String(id), type:type)
-        return try decoder(verifier(await api.traiter(action.data, action.code)))
+        return try decoder(await envoyer(action))
     }
     
     public func create(_ item:T, _ type:String) async throws -> Int {
-        let api = Caxosca( APIConfiguration.secret )
         let action = ActionSecrete(content:try encoder(item), type:type)
-        let reponse = try verifier(await api.traiter(action.data, action.code))
-        guard let id = Int(reponse) else {
-                    throw CaxoscaError.echectransform
-                }
+        guard let id = Int(try await envoyer(action)) else {
+            throw CaxoscaError.echectransform
+        }
         return id
     }
     
-    public func update(_ id:Int,_ item:T, _ type:String) async throws -> Bool {
-        let api = Caxosca( APIConfiguration.secret )
+    public func update(_ id:Int,_ item:T, _ type:String) async throws {
         let action = ActionSecrete(key:String(id), content:try encoder(item), type:type)
-        let reponse = try verifier(await api.traiter(action.data, action.code))
-        return reponse == "done"
-    }
-    public var updateError : Error {
-        CaxoscaError.echectraiter
+        guard try await envoyer(action) == "done" else {
+            throw CaxoscaError.echectraiter
+        }
     }
 
-    
-    private func verifier(_ r: String?) throws -> String {
-        guard let r else { throw CaxoscaError.echectraiter}
-        return r
+    private func envoyer (_ action:ActionSecrete) async throws -> String {
+        let api = Caxosca( APIConfiguration.secret )
+        guard let reponse = try await api.traiter(action.data, action.code) else {
+            throw CaxoscaError.echectraiter
+        }
+        return reponse
     }
     
     private func encoder(_ item:T) throws -> String {
