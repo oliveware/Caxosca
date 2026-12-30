@@ -35,50 +35,48 @@ public final class Repository<T:Codable> {
     public func read(_ id:Int, _ type:String) async throws -> T {
         let api = Caxosca( APIConfiguration.secret )
         let action = ActionSecrete("V", key:String(id), type:type)
-        guard let string = try await api.traiter(action.data, action.code)
-                else {
-                    throw CaxoscaError.echectraiter
+        return try decoder(verifier(await api.traiter(action.data, action.code)))
+    }
+    
+    public func create(_ item:T, _ type:String) async throws -> Int {
+        let api = Caxosca( APIConfiguration.secret )
+        let action = ActionSecrete(content:try encoder(item), type:type)
+        let reponse = try verifier(await api.traiter(action.data, action.code))
+        guard let id = Int(reponse) else {
+                    throw CaxoscaError.echectransform
                 }
-        guard let data = string.data(using: .utf8) else {
-            throw CaxoscaError.echectransform
-        }
+        return id
+    }
+    
+    public func update(_ id:Int,_ item:T, _ type:String) async throws -> Bool {
+        let api = Caxosca( APIConfiguration.secret )
+        let action = ActionSecrete(key:String(id), content:try encoder(item), type:type)
+        let reponse = try verifier(await api.traiter(action.data, action.code))
+        return reponse == "done"
+    }
+    public var updateError : Error {
+        CaxoscaError.echectraiter
+    }
+
+    
+    private func verifier(_ r: String?) throws -> String {
+        guard let r else { throw CaxoscaError.echectraiter}
+        return r
+    }
+    
+    private func encoder(_ item:T) throws -> String {
         do {
-            return try JSONDecoder.api.decode(T.self, from: data)
+            return String(decoding: try JSONEncoder.api.encode(item), as:UTF8.self)
+        } catch {
+            throw CaxoscaError.encoding(error)
+        }
+    }
+    private func decoder<U: Decodable>(_ s:String) throws -> U {
+        do {
+            return try JSONDecoder.api.decode(U.self, from: Data(s.utf8))
         } catch {
             throw CaxoscaError.decoding(error)
         }
-    }
-    public func create(_ item:T, _ type:String) async throws -> Int {
-        let api = Caxosca( APIConfiguration.secret )
-        let data: Data
-        do {
-            data = try JSONEncoder.api.encode(item)
-        } catch {
-            throw CaxoscaError.encoding(error)
-        }
-        guard let string = String(data: data, encoding: .utf8)
-                else { throw CaxoscaError.echectransform }
-        let action = ActionSecrete(content:string, type:type)
-        guard let id = try await api.traiter(action.data, action.code)
-                else {
-                    throw CaxoscaError.echectraiter
-                }
-        return Int(id) ?? 0
-    }
-    public func update(_ id:Int, _ item:T, _ type:String) async throws -> Bool {
-        let api = Caxosca( APIConfiguration.secret )
-        let data: Data
-        do {
-            data = try JSONEncoder.api.encode(item)
-        } catch {
-            throw CaxoscaError.encoding(error)
-        }
-        guard let string = String(data: data, encoding: .utf8)
-                else { throw CaxoscaError.echectransform }
-        let action = ActionSecrete(key:String(id), content:string, type:type)
-        guard let response = try await api.traiter(action.data, action.code)
-            else { throw CaxoscaError.echectraiter }
-        return response == "done"
     }
 }
 
