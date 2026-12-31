@@ -7,6 +7,8 @@
 import Foundation
 import Combine
 
+
+
 @MainActor
 final class Caxosca: ObservableObject, ClientProtocol {
 
@@ -19,8 +21,13 @@ final class Caxosca: ObservableObject, ClientProtocol {
     private let url: URL
     private let userkey: String
     
-    init(_ config:APIConfiguration, _ userkey:String) {
-        url = config.endpoint
+    init(_ secret:Bool, _ userkey:String) {
+        url =  secret ? Endpoint.secret.url : Endpoint.acces.url
+        self.userkey = userkey
+    }
+    
+    init(_ userkey:String) {
+        url = Endpoint.agregation.url
         self.userkey = userkey
     }
 
@@ -102,8 +109,6 @@ final class Caxosca: ObservableObject, ClientProtocol {
                 Osca.self,
                 from: responseData
             )
-            
-            
 
             // Mise à jour de la clé uniquement après décodage valide.
             secret = osca.secret

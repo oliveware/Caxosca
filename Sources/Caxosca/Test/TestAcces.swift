@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 public struct TestAcces: View {
 
     @StateObject private var client = Caxosca(
-        APIConfiguration.acces, "cle123"
+        false, "cle123"
     )
     @State private var resultat = ""
     @Binding var cancel: Bool
@@ -73,7 +73,7 @@ public struct TestAcces: View {
     
     private func repo() async {
         do {
-            let repo = Repository<Product>(true, "cle123")
+            let repo = Repository<Product>("cle123")
 
             let products = try await repo.fetch("products")
             var show = String(products.count) + " produits\n\n"
@@ -89,7 +89,7 @@ public struct TestAcces: View {
     }
     private func repobrut() async {
         do {
-            let repo = Repository<Product>(true, "cle123")
+            let repo = Repository<Product>("cle123")
 
             let products = try await repo.fetch("products")
             resultat = "brut\n" + String(describing: products)

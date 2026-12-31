@@ -9,15 +9,13 @@ import Foundation
 import Combine
 
 
+
+
 @MainActor
 public final class Repository<T:Codable> {
 
-    public init(_ acces:Bool = false, _ userkey:String) {
-        if acces {
-            api = Caxosca( APIConfiguration.acces, userkey )
-        } else {
-            api = Caxosca( APIConfiguration.secret, userkey )
-        }
+    public init(_ userkey:String, _ secret:Bool = true) {
+       api = Caxosca(secret, userkey)
     }
     
     let api : Caxosca
