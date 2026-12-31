@@ -19,9 +19,9 @@ final class Caxosca: ObservableObject, ClientProtocol {
     private let url: URL
     private let userkey: String
     
-    init(_ config:APIConfiguration) {
+    init(_ config:APIConfiguration, _ userkey:String) {
         url = config.endpoint
-        userkey = config.userkey
+        self.userkey = userkey
     }
 
     init(url: URL, userkey: String) {

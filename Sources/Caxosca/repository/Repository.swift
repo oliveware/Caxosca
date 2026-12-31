@@ -12,11 +12,17 @@ import Combine
 @MainActor
 public final class Repository<T:Codable> {
 
-   public init() {}
+    public init(_ acces:Bool = false, _ userkey:String) {
+        if acces {
+            api = Caxosca( APIConfiguration.acces, userkey )
+        } else {
+            api = Caxosca( APIConfiguration.secret, userkey )
+        }
+    }
     
-
+    let api : Caxosca
+    
    public func fetch(_ name:String) async throws -> [T] {
-       let api = Caxosca( APIConfiguration.acces )
         let action = ActionAcces(key:name, type:"J"  )
         guard let string = try await api.traiter(action.data, action.code)
                 else {
@@ -46,7 +52,6 @@ public final class Repository<T:Codable> {
     }
 
     private func envoyer (_ action:ActionSecrete) async throws -> String {
-        let api = Caxosca( APIConfiguration.secret )
         guard let reponse = try await api.traiter(action.data, action.code) else {
             throw CaxoscaError.echectraiter
         }

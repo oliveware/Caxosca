@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 public struct Secret: View {
 
     @StateObject private var client = Caxosca(
-        APIConfiguration.secret
+        APIConfiguration.secret, "cle123"
     )
     @State var action: ActionSecrete
     @Binding private var resultat : String
