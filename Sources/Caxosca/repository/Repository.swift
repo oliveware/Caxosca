@@ -28,7 +28,7 @@ public final class Repository<T:Codable> {
                 }
        return try decoder(string)
     }
-    public func readall(type:String) async throws -> [T] {
+    public func readall(_ type:String) async throws -> [T] {
         let action = ActionSecrete("V", key:"*", type:type)
         return try decoder(await envoyer(action))
     }
