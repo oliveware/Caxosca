@@ -28,10 +28,13 @@ public final class Repository<T:Codable> {
                 }
        return try decoder(string)
     }
+    public func readall(type:String) async throws -> [T] {
+        let action = ActionSecrete("V", key:"*", type:type)
+        return try decoder(await envoyer(action))
+    }
     
     public func read(_ id:Int, _ type:String) async throws -> T {
-        let key = id == -1 ? "*" : String(id)
-        let action = ActionSecrete("V", key:key, type:type)
+        let action = ActionSecrete("V", key:String(id), type:type)
         return try decoder(await envoyer(action))
     }
     
