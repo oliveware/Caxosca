@@ -30,7 +30,13 @@ public final class Repository<T:Codable> {
     }
     public func readall(_ type:String) async throws -> [T] {
         let action = ActionSecrete("V", key:"*", type:type)
-        return try decoder(await envoyer(action))
+       // return try decoder(await envoyer(action))
+        let data = try await envoyer(action)
+        do {
+            return try JSONDecoder.api.decode([T].self, from: Data(data.utf8))
+        } catch {
+            throw CaxoscaError.decoding(error)
+        }
     }
     
     public func read(_ id:Int, _ type:String) async throws -> T {
